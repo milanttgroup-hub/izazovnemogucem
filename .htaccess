@@ -1,0 +1,33 @@
+Options -Indexes
+ErrorDocument 404 /404.html
+AddDefaultCharset utf-8
+<IfModule mod_dir.c>
+DirectorySlash Off
+</IfModule>
+RewriteEngine On
+RewriteRule ^(\.git|README\.md) - [F,L]
+# https + www
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+RewriteRule ^ https://www.izazovnemogucem.com%{REQUEST_URI} [R=301,L]
+RewriteCond %{HTTP_HOST} ^izazovnemogucem\.com$ [NC]
+RewriteRule ^ https://www.izazovnemogucem.com%{REQUEST_URI} [R=301,L]
+# stare Joomla adrese
+RewriteRule ^index\.php$ / [R=301,L,QSD]
+RewriteRule ^(razno/besplatni-kursevi-meditacije(/.*)?|besplatni-kursevi-meditaicje|vasa-prijava-je-primljena)/?$ /prijava-na-kurs-meditacije [R=301,L]
+RewriteRule ^pocetna2?/?$ / [R=301,L]
+# na statickom sajtu nema PHP-a
+RewriteRule \.(php\d?|phtml|phar)$ - [F,L,NC]
+# adrese bez kose crte, kao na starom sajtu
+RewriteCond %{DOCUMENT_ROOT}/$1/index.html -f
+RewriteRule ^(.+?)/?$ /$1/index.html [L]
+<IfModule mod_headers.c>
+Header set X-Content-Type-Options nosniff
+Header set Referrer-Policy strict-origin-when-cross-origin
+</IfModule>
+<IfModule mod_expires.c>
+ExpiresActive On
+ExpiresByType font/woff2 "access plus 1 year"
+ExpiresByType image/jpeg "access plus 1 month"
+ExpiresByType text/css "access plus 1 day"
+</IfModule>
